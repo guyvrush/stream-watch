@@ -262,10 +262,22 @@ html[data-vista=vods] body { background: #170a2e; }
   .web .esquinas { top: calc(8px + env(safe-area-inset-top)); }
   .web .esquinas .boton { padding: 8px 14px; }
   .web .vista main { margin-top: 2px; max-width: none; }
-  .web .iconos { gap: 10px 14px; max-height: none; }
-  .web footer.linea { margin: 4px 0; min-height: 38px; }
-  .web .lupa { width: 38px; height: 38px; }
-  .web footer input:not([type=checkbox]), .web footer .boton { padding-top: 6px; padding-bottom: 6px; }
+  /* Tres filas completas: iconos un poco menores y sin pie; lo del pie va a las esquinas */
+  .web .iconos { gap: 6px 8px; max-height: none; padding: 9px 10px 12px; margin: 0 auto; max-width: calc(100vw - 2 * max(84px, env(safe-area-inset-left) + 28px)); }
+  .web .iconos li { width: 100px; height: 94px; }
+  .web .iconos .app { width: 68px; height: 68px; margin-bottom: 6px; border-radius: 17px; }
+  .web .iconos .app img { border-radius: 17px; }
+  .web .iconos .rotulo { font-size: 12px; line-height: 18px; }
+  .web .iconos .rec { width: 18px; height: 18px; }
+  .web .iconos .rec::before { width: 8px; height: 8px; }
+  .web .vista:not(.columna):has(.iconos:not([hidden])) { padding-bottom: 0; overflow: hidden; }
+  .web footer.linea { position: static; margin: 0; min-height: 0; height: 0; display: block; --lado: max(16px, env(safe-area-inset-left) - 34px); }
+  .web footer.linea .quien { display: none; }
+  .web footer.linea .enlace { position: absolute; bottom: 18px; width: 62px; padding: 4px 0; white-space: normal; line-height: 1.25; }
+  .web footer.linea #y-cambiar { left: var(--lado); text-align: left; }
+  .web footer.linea #y-reset, .web footer.linea #t-reset { right: var(--lado); text-align: right; }
+  .web .lupa { position: absolute; left: var(--lado); bottom: 20px; width: 44px; height: 44px; }
+  .web footer.linea form { position: absolute; z-index: 3; left: calc(var(--lado) + 52px); bottom: 20px; width: min(420px, 60vw); padding: 5px; border-radius: 16px; background: #35127f; box-shadow: 0 8px 26px #12041ab0; }
   .web .puerta .logo { width: 128px; height: 128px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
