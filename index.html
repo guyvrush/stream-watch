@@ -32,13 +32,15 @@
     <button class="suave" data-volver type="button">← Inicio</button>
     <label class="casilla" id="t-l-offline" hidden><input type="checkbox" id="t-offline"> Canales offline</label>
   </div>
-  <span class="logo" data-logo="twitch">T</span>
-  <div class="modos" id="t-modos" role="group" aria-label="Qué abrir al pulsar un canal" hidden>
-    <button id="t-modo-ver" type="button">Ver Twitch</button>
-    <button id="t-modo-chat" type="button">Chat</button>
+  <div class="cabeza">
+    <span class="logo" data-logo="twitch">T</span>
+    <div class="modos" id="t-modos" role="group" aria-label="Qué abrir al pulsar un canal" hidden>
+      <button id="t-modo-ver" type="button">Ver Twitch</button>
+      <button id="t-modo-chat" type="button">Chat</button>
+    </div>
+    <input class="buscar" id="t-buscar" type="search" aria-label="Buscar canal offline" placeholder="Buscar canal offline" autocomplete="off" spellcheck="false" hidden>
   </div>
   <main>
-    <input class="buscar" id="t-buscar" type="search" aria-label="Buscar canal offline" placeholder="Buscar entre los que no están en directo" autocomplete="off" spellcheck="false" hidden>
     <p class="aviso" id="t-aviso" role="status" hidden></p>
     <div class="panel" id="t-config" hidden>
       <h1>Conecta tu cuenta de Twitch</h1>
@@ -58,12 +60,13 @@
     <div class="centro" id="t-login" hidden><button class="boton" id="t-entrar" type="button">Entrar con Twitch</button></div>
     <ul class="iconos auto-scroll" id="t-canales" hidden></ul>
   </main>
-  <footer>
-    <form id="t-f-canal">
+  <footer class="linea">
+    <button class="lupa" id="t-lupa" type="button" aria-label="Abrir otro canal" title="Abrir otro canal" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg></button>
+    <form id="t-f-canal" hidden>
       <input id="t-canal" aria-label="Otro canal" placeholder="Otro canal" autocomplete="off" spellcheck="false">
       <button class="boton">Abrir</button>
     </form>
-    <button class="enlace" id="t-reset" type="button" hidden>Cambiar cuenta o ID de cliente</button>
+    <button class="enlace" id="t-reset" type="button" hidden>Cambiar cuenta</button>
   </footer>
 </section>
 
@@ -112,7 +115,7 @@
       <button class="boton" id="y-anadir" type="button">Añadir canal</button>
     </div>
   </div>
-  <span class="logo" data-logo="youtube">Y</span>
+  <div class="cabeza"><span class="logo" data-logo="youtube">Y</span></div>
   <main>
     <p class="aviso" id="y-aviso" role="status" hidden></p>
     <div class="panel" id="y-config" hidden>

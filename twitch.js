@@ -14,8 +14,21 @@ const Tw = (() => {
     $('t-l-offline').hidden = !dentro;
     $('t-modos').hidden = !dentro || offline();
     $('t-buscar').hidden = !dentro || !offline();
-    $('t-f-canal').hidden = !dentro || offline();
+    $('t-lupa').hidden = !dentro || offline();
+    if ($('t-lupa').hidden) lupa(false);
   }
+
+  /* La lupa enseña o esconde la casilla para abrir otro canal */
+  function lupa(ver) {
+    $('t-f-canal').hidden = !ver;
+    $('t-reset').classList.toggle('tapado', ver);
+    $('t-lupa').setAttribute('aria-expanded', ver);
+    if (ver) $('t-canal').focus(); else $('t-canal').value = '';
+  }
+  $('t-lupa').onpointerdown = e => { if (!$('t-f-canal').hidden) e.preventDefault(); };   // que no pierda el foco antes del clic
+  $('t-lupa').onclick = () => lupa($('t-f-canal').hidden);
+  $('t-canal').onkeydown = e => { if (e.key === 'Escape') { lupa(false); $('t-lupa').focus(); } };
+  $('t-canal').onblur = e => { if (!$('t-canal').value.trim() && e.relatedTarget !== $('t-lupa') && !$('t-f-canal').contains(e.relatedTarget)) lupa(false); };
 
   /* ---- Sesión ---- */
   const entrar = () => pedirPermiso('twitch', 'https://id.twitch.tv/oauth2/authorize', { client_id: mem.get('cliente'), scope: 'user:read:follows' });
@@ -292,7 +305,7 @@ const Tw = (() => {
     e.preventDefault();
     const m = $('t-canal').value.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?twitch\.tv\/)?@?([a-z0-9_]{1,30})\/?$/i);
     if (!m) return aviso('Escribe solo el nombre del canal.');
-    $('t-canal').value = '';
+    lupa(false);
     abrir({ login: m[1].toLowerCase(), nombre: m[1] });
   };
   setInterval(() => { if (actual === 'twitch' && mem.get('token') && $('t-config').hidden) actualizar(); }, 60000);
