@@ -118,6 +118,9 @@ input.buscar:not([type=checkbox]) { flex: none; width: 380px; max-width: 100%; }
 .barra button:hover { background: #ffffff26; }
 .barra button[data-volver] { font-weight: 600; font-size: 15px; }
 .barra button[aria-pressed=true] { background: #fff; color: #8c1226; }
+.barra .modos { border-radius: 10px; }
+.barra .modos button { min-height: 28px; padding: 3px 13px; border-radius: 8px; font-weight: 600; }
+.barra .modos button[aria-pressed=true] { color: #41169a; cursor: default; }
 .barra button:focus-visible { outline-offset: -3px; }
 .barra img { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; }
 .barra .nombre { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -214,6 +217,7 @@ dialog::backdrop { background: #0e0307b8; }
 .web .vista.columna { padding: 0; }
 .web .barra { padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left)); }
 .web .barra button { min-height: 42px; }
+.web .barra .modos button { min-height: 34px; }
 .web .esquinas { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right)); align-items: center; }
 .web #ir-asmr { bottom: calc(4% + env(safe-area-inset-bottom)); }
 /* En el icono del iPhone la página mide menos que la pantalla: se usa el alto real (lo pone comun.js) */

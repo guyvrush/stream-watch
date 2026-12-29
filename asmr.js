@@ -105,7 +105,7 @@ const Asmr = (() => {
       } }, 'Separar');
     } else if (!editando && vivo) {
       extra = crear('button', { className: 'rec', type: 'button', title: 'En directo en Twitch: ' + vivo.vivo.titulo,
-        onclick: () => ir('tw', { canal: vivo.login, nombre: vivo.nombre, desde: 'asmr' }) });
+        onclick: () => ir('tw', { canal: vivo.login, nombre: vivo.nombre, foto: vivo.foto, desde: 'asmr' }) });
       extra.setAttribute('aria-label', 'Ver el directo de ' + f.nombre);
     }
     return crear('li', {}, b, extra);

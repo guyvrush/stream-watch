@@ -98,8 +98,8 @@ const Tw = (() => {
     $('t-modo-chat').setAttribute('aria-pressed', modo() === 'chat');
   }
   function abrir(c) {
-    if (modo() === 'ver') ir('tw', { canal: c.login, nombre: c.nombre, desde: 'twitch' });
-    else ir('chat', { canal: c.login, nombre: c.nombre, foto: c.foto });
+    if (modo() === 'ver') ir('tw', { canal: c.login, nombre: c.nombre, foto: c.foto, desde: 'twitch' });
+    else ir('chat', { canal: c.login, nombre: c.nombre, foto: c.foto, desde: 'twitch' });
   }
 
   function icono(c, vivo) {
@@ -258,9 +258,14 @@ const Tw = (() => {
       actualizar();
     }
   };
+  /* El selector de la barra alterna entre el vídeo y el chat del mismo canal, y "volver" sigue llevando a la lista */
+  let abierto = null;
+  for (const b of document.querySelectorAll('[data-cambia]')) b.onclick = () => { if (abierto && actual !== b.dataset.cambia) ir(b.dataset.cambia, abierto, true); };
+
   vistas.chat = {
-    padre: 'twitch',
+    padre: () => abierto.desde || 'twitch',
     entrar(d) {
+      abierto = d;
       chat = d.canal;
       $('chat-marco').replaceChildren(crear('iframe', { title: 'Chat de ' + d.nombre, src: urlChat(d.canal) }));
       $('chat-nombre').textContent = document.title = d.nombre;
@@ -271,7 +276,12 @@ const Tw = (() => {
   };
   vistas.tw = {
     padre: () => desde,
-    entrar(d) { desde = d.desde; poner(d); },
+    entrar(d) {
+      desde = d.desde;
+      abierto = d.canal ? d : null;
+      $('w-modos').hidden = !d.canal;   // un vídeo guardado no tiene chat en directo
+      poner(d);
+    },
     salir() { tele = mando = null; $('w-marco').replaceChildren(); $('w-lado').replaceChildren(); }
   };
   vistas.vods = {

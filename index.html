@@ -75,6 +75,10 @@
     <button data-volver type="button">← Canales</button>
     <img id="chat-foto" alt="" hidden>
     <span class="nombre" id="chat-nombre"></span>
+    <div class="modos" id="chat-modos" role="group" aria-label="Ver el vídeo o solo el chat">
+      <button data-cambia="tw" type="button" aria-pressed="false">Vídeo</button>
+      <button data-cambia="chat" type="button" aria-pressed="true">Chat</button>
+    </div>
     <button class="solo-pc" id="chat-aparte" type="button" title="Abre este chat en su propia ventana">Ventana aparte</button>
     <button class="solo-web" id="chat-app" type="button">App de Twitch</button>
   </header>
@@ -85,6 +89,10 @@
   <header class="barra morado">
     <button data-volver type="button">← Volver</button>
     <span class="nombre" id="w-nombre"></span>
+    <div class="modos" id="w-modos" role="group" aria-label="Ver el vídeo o solo el chat">
+      <button data-cambia="tw" type="button" aria-pressed="true">Vídeo</button>
+      <button data-cambia="chat" type="button" aria-pressed="false">Chat</button>
+    </div>
     <button id="w-sig" type="button" hidden>Siguiente</button>
     <button class="solo-pc flota" id="w-flota" type="button">Flotante</button>
     <button class="solo-web" id="w-app" type="button">App de Twitch</button>
