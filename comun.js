@@ -313,13 +313,22 @@ async function pedirToken(ruta, mem, datos) {
 
 /* ---- Tamaño de la ventana ---- */
 const ANCHO = 0.32, ALTO = 0.38;   // parte de la pantalla que ocupa
+const ZONAS = 3;                   // en un monitor vertical: franjas apaisadas en las que se reparte
 function ajustarVentana() {
   if (WEB) return;
   if (sessionStorage.getItem('ct-tamano')) return;   // solo al abrir, no al recargar
   sessionStorage.setItem('ct-tamano', '1');
-  const w = Math.round(Math.max(520, screen.availWidth * ANCHO));
-  const h = Math.round(Math.max(420, screen.availHeight * ALTO));
+  const { availWidth: aw, availHeight: ah, availLeft: x0 = 0, availTop: y0 = 0 } = screen;
+  if (ah > aw) {
+    // Chrome la abre donde se cerró: se queda en la franja donde cae su centro
+    const alto = Math.floor(ah / ZONAS);
+    const zona = Math.min(ZONAS - 1, Math.max(0, Math.floor((screenY + outerHeight / 2 - y0) / alto)));
+    resizeTo(aw, alto);
+    moveTo(x0, y0 + zona * alto);
+    return;
+  }
+  const w = Math.round(Math.max(520, aw * ANCHO));
+  const h = Math.round(Math.max(420, ah * ALTO));
   resizeTo(w, h);
-  moveTo(Math.round((screen.availLeft || 0) + (screen.availWidth - w) / 2),
-         Math.round((screen.availTop || 0) + (screen.availHeight - h) / 2));
+  moveTo(Math.round(x0 + (aw - w) / 2), Math.round(y0 + (ah - h) / 2));
 }
