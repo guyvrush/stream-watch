@@ -25,6 +25,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .vista:not(.columna) main::after { content: ""; flex: 0 1000 var(--resta, 32px); }
 .vista:has(.panel:not([hidden])) main::after { display: none; }
 #v-twitch { --resta: 82px; }
+#v-youtube { --resta: 0px; }   /* aquí, entre el logo y los enlaces de abajo */
+.pc #y-pie { min-height: 32px; margin-top: 4px; }
 .vista.columna { padding: 0; align-items: stretch; overflow: hidden; background: #18181b; }
 .morada { background: radial-gradient(circle at 50% 110px, #7a3ff0 0, #5320b8 330px, #35127f 900px); }
 .roja { background: radial-gradient(circle at 50% 110px, #d92740 0, #8c1226 330px, #4a0915 900px); }
