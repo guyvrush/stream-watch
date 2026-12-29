@@ -20,6 +20,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .vista { position: fixed; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 14px 24px 14px; }
 .vista main { width: 100%; max-width: 860px; flex: 1 1 0; min-height: 150px; margin-top: 14px; display: flex; flex-direction: column; }
 .vista:has(.panel:not([hidden])) main { flex: none; }
+/* La cabecera es más alta que el pie: este hueco iguala los dos, y es lo primero que cede si falta sitio */
+.vista:not(.columna) main { justify-content: center; }
+.vista:not(.columna) main::after { content: ""; flex: 0 1000 var(--resta, 32px); }
+.vista:has(.panel:not([hidden])) main::after { display: none; }
+#v-twitch { --resta: 82px; }
 .vista.columna { padding: 0; align-items: stretch; overflow: hidden; background: #18181b; }
 .morada { background: radial-gradient(circle at 50% 110px, #7a3ff0 0, #5320b8 330px, #35127f 900px); }
 .roja { background: radial-gradient(circle at 50% 110px, #d92740 0, #8c1226 330px, #4a0915 900px); }
@@ -82,8 +87,8 @@ footer form { width: 100%; }
 .quien { font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- Iconos tipo app ---- */
-/* Como mucho tres filas a la vista; el resto, deslizando */
-.iconos { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 22px 14px; flex: 0 1 auto; min-height: 0; max-height: 398px; overflow-y: auto; padding: 12px; }
+/* Centrados en la ventana según las filas que haya; al llegar al pie, se deslizan */
+.iconos { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 22px 14px; flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 12px; }
 .auto-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .auto-scroll:hover, .auto-scroll.moviendo, .auto-scroll:focus-within { scrollbar-color: #ffffff80 transparent; }
 .modos { flex: none; display: flex; padding: 3px; border-radius: 12px; background: #270b63; }
@@ -232,6 +237,7 @@ html[data-vista=vods] body { background: #170a2e; }
 
 @media (max-width: 560px) {
   .cabeza { width: 100%; padding-top: 52px; }
+  #v-twitch { --resta: 58px; }
   .cabeza .logo { display: none; }
   footer.linea form { flex: 1; }
   .iconos { gap: 18px 6px; padding: 12px 4px; }
@@ -251,7 +257,6 @@ html[data-vista=vods] body { background: #170a2e; }
   .videos { gap: 14px; }
   .mini { border-radius: 9px; }
   .mini .dura { right: 4px; bottom: 4px; padding: 0 5px; font-size: 11px; }
-  .iconos { max-height: none; }
   #p-gusta-n { display: none; }
   .puertas { gap: 32px; }
   .lado { flex-direction: column; }
@@ -265,9 +270,9 @@ html[data-vista=vods] body { background: #170a2e; }
   .web input.buscar:not([type=checkbox]) { width: 300px; padding: 7px 14px; }
   .web .esquinas { top: calc(8px + env(safe-area-inset-top)); }
   .web .esquinas .boton { padding: 8px 14px; }
-  .web .vista main { margin-top: 2px; max-width: none; }
+  .web .vista main { margin-top: 2px; max-width: none; --resta: 52px; }
   /* Tres filas completas: iconos un poco menores y sin pie; lo del pie va a las esquinas */
-  .web .iconos { gap: 6px 8px; max-height: none; padding: 9px 10px 12px; margin: 0 auto; max-width: calc(100vw - 2 * max(84px, env(safe-area-inset-left) + 28px)); }
+  .web .iconos { gap: 6px 8px; padding: 9px 10px 12px; margin: 0 auto; max-width: calc(100vw - 2 * max(84px, env(safe-area-inset-left) + 28px)); }
   .web .iconos li { width: 100px; height: 94px; }
   .web .iconos .app { width: 68px; height: 68px; margin-bottom: 6px; border-radius: 17px; }
   .web .iconos .app img { border-radius: 17px; }
