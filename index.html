@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stream Watch</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%237a2cf0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23561046%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3142f%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22o%22 cx=%22.5%22 cy=%22.5%22 r=%22.46%22%3E%3Cstop offset=%220%22 stop-color=%22%231a0618%22 stop-opacity=%22.85%22/%3E%3Cstop offset=%221%22 stop-color=%22%231a0618%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23f)%22/%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23o)%22/%3E%3Crect x=%228.500%22 y=%2214.500%22 width=%2247%22 height=%2235%22 rx=%2210%22 fill=%22none%22 stroke=%22%23ff3048%22 stroke-width=%224.500%22/%3E%3Cpath d=%22M32 21.500c7.700 0 13 4.300 13 9.800s-5.300 9.800-13 9.800c-1 0-2-.1-3-.2l-5.600 4c-.5.300-1.100 0-1.100-.6v-4.900c-2.100-1.800-3.300-4.400-3.300-8.100 0-5.500 5.300-9.800 13-9.800z%22 fill=%22%23fff%22/%3E%3Cg fill=%22none%22 stroke=%22%237a2cf0%22 stroke-width=%222.600%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M27.500 28.600v.8M36.500 28.600v.8%22/%3E%3Cpath d=%22M27.300 34c2.600 2.700 6.800 2.700 9.400 0%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236424dc%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%233a0b38%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ae1430%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23f)%22/%3E%3Cg fill=%22none%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Crect x=%228.500%22 y=%2214.500%22 width=%2247%22 height=%2235%22 rx=%2210%22 stroke=%22%23ff3b52%22 stroke-width=%223%22/%3E%3Cpath d=%22M32 21.500c7.700 0 13 4 13 9.300s-5.300 9.300-13 9.300c-1 0-2-.1-3-.2l-5.800 4.300v-5.900c-2.600-1.700-4.200-4.300-4.200-7.500 0-5.300 5.300-9.300 13-9.300z%22 stroke=%22%23b388ff%22 stroke-width=%223%22/%3E%3C/g%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,6 @@
     <button class="puerta" id="ir-youtube" type="button"><span class="logo" data-logo="youtube">Y</span>YouTube</button>
   </nav>
   <button id="ir-asmr" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A8.500 8.500 0 1 1 9.500 3.500a7 7 0 0 0 11 11z"/></svg>Modo ASMR</button>
-  <button class="enlace" id="ir-datos" type="button">Pasar datos</button>
 </section>
 
 <!-- ============ Twitch ============ -->
@@ -84,6 +83,7 @@
     <button data-volver type="button">← Volver</button>
     <span class="nombre" id="w-nombre"></span>
     <button id="w-sig" type="button" hidden>Siguiente</button>
+    <button class="solo-pc flota" id="w-flota" type="button">Flotante</button>
     <button class="solo-web" id="w-app" type="button">App de Twitch</button>
     <button id="w-chat" type="button">Mostrar chat</button>
   </header>
@@ -136,10 +136,9 @@
     <ul class="iconos auto-scroll" id="y-canales" hidden></ul>
   </main>
   <footer class="linea" id="y-pie" hidden>
-    <label class="casilla solo-web"><input type="checkbox" id="y-fuera"> Abrir los vídeos en la app de YouTube</label>
+    <button class="enlace" id="y-cambiar" type="button" hidden>Cambiar cuenta</button>
     <span class="quien" id="y-quien" hidden></span>
-    <button class="enlace" id="y-cambiar" type="button" hidden>Cambiar de cuenta o canal</button>
-    <button class="enlace" id="y-reset" type="button">Cambiar claves de Google</button>
+    <button class="enlace" id="y-reset" type="button">Cambiar claves</button>
   </footer>
 </section>
 
@@ -166,6 +165,7 @@
     <button id="p-gusta" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zm2 0 4-8c1.700 0 3 1.300 3 3l-.600 4H20c1.200 0 2.200 1.100 2 2.300l-1.400 8c-.200 1-1 1.700-2 1.700H9z"/></svg><span id="p-gusta-n">Me gusta</span></button>
     <button id="p-nogusta" type="button" aria-pressed="false" aria-label="No me gusta" title="No me gusta"><svg class="girado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zm2 0 4-8c1.700 0 3 1.300 3 3l-.600 4H20c1.200 0 2.200 1.100 2 2.300l-1.400 8c-.200 1-1 1.700-2 1.700H9z"/></svg></button>
     <button id="p-sig" type="button" hidden>Siguiente</button>
+    <button class="solo-pc flota" id="p-flota" type="button">Flotante</button>
     <button id="p-modo" type="button"></button>
   </header>
   <div class="relleno" id="p-cuerpo">
@@ -192,12 +192,24 @@
   <header class="barra azul">
     <button data-volver type="button">← Inicio</button>
     <span class="nombre">Modo ASMR</span>
+    <button class="resalta" id="a-listas" type="button">Mis listas</button>
     <button class="resalta" id="a-vincular" type="button" hidden>Vincular</button>
     <button id="a-editar" type="button">Editar</button>
   </header>
   <div class="relleno desliza auto-scroll">
     <p class="aviso" id="a-aviso" role="status" hidden></p>
-    <ul id="a-lista"></ul>
+    <ul class="lista-canales" id="a-lista"></ul>
+  </div>
+</section>
+
+<section class="vista columna noche" id="v-asmrlistas" hidden>
+  <header class="barra azul">
+    <button data-volver type="button">← Modo ASMR</button>
+    <span class="nombre">Mis listas</span>
+  </header>
+  <div class="relleno desliza auto-scroll">
+    <p class="aviso" id="l-aviso" role="status" hidden></p>
+    <ul class="lista-canales" id="l-lista"></ul>
   </div>
 </section>
 
@@ -226,19 +238,13 @@
   <ul class="auto-scroll" id="d-lista"></ul>
 </dialog>
 <dialog id="d-miniatura" aria-label="Miniatura en grande"><button type="button" title="Cerrar"><img alt=""></button></dialog>
-<dialog id="d-datos" aria-labelledby="x-titulo">
-  <div class="d-cabeza"><h2 id="x-titulo">Pasar datos a otro aparato</h2><button class="suave" id="x-cerrar" type="button">Cerrar</button></div>
-  <p>Copia el código en un aparato y pégalo en el otro. Lleva tus canales de YouTube, los vídeos vistos y los canales de ASMR vinculados. No lleva claves ni sesiones.</p>
-  <button class="boton" id="x-copiar" type="button">Copiar código de este aparato</button>
-  <form id="x-f"><input id="x-codigo" aria-label="Código del otro aparato" placeholder="Pega aquí el del otro" autocomplete="off" spellcheck="false" required><button class="boton">Añadir</button></form>
-  <p id="x-aviso" role="status" hidden></p>
-</dialog>
 <div id="menu" role="menu" hidden></div>
 
 <script src="comun.js"></script>
 <script src="twitch.js"></script>
 <script src="youtube.js"></script>
 <script src="asmr.js"></script>
+<script src="sincro.js"></script>
 <script src="arranque.js"></script>
 </body>
 </html>

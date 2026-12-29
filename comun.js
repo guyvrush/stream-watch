@@ -2,6 +2,16 @@
    El mismo código vale para el PC (con su programa en localhost) y para la web del móvil. */
 const WEB = location.hostname !== 'localhost';
 document.documentElement.classList.add(WEB ? 'web' : 'pc');
+if (!window.documentPictureInPicture) document.documentElement.classList.add('sin-flotar');
+if (navigator.standalone) {   // abierta desde el icono del iPhone
+  const medir = () => {
+    const lados = [screen.width, screen.height], alta = matchMedia('(orientation: portrait)').matches;
+    document.documentElement.style.setProperty('--alto', (alta ? Math.max(...lados) : Math.min(...lados)) + 'px');
+  };
+  document.documentElement.classList.add('ios-app');
+  medir();
+  addEventListener('resize', medir);
+}
 const APP = 'Stream Watch';   // el programa busca la ventana por este título
 const REDIRECT = WEB ? location.origin + location.pathname.replace(/index\.html$/, '') : 'http://localhost:8377';
 const estrecho = () => innerWidth <= 560;
@@ -36,6 +46,7 @@ function ir(nombre, datos, alVolver) {
   actual = nombre;
   document.querySelectorAll('.vista').forEach(v => { v.hidden = v.id !== 'v-' + nombre; });
   document.title = APP;
+  document.documentElement.dataset.vista = nombre;
   if (!alVolver) history.pushState(null, '');   // para el botón "atrás" del ratón
   if (vistas[nombre].entrar) vistas[nombre].entrar(datos || {});
 }
@@ -221,6 +232,48 @@ function guion(url) {
   return guiones[url] = guiones[url] || new Promise((ok, mal) => {
     document.head.append(crear('script', { src: url, onload: ok, onerror: () => { delete guiones[url]; mal(new Error('red')); } }));
   });
+}
+
+/* ---- Ventana flotante, siempre encima de las demás (solo en el PC) ---- */
+const Flotante = (() => {
+  let ventana = null;
+  function cerrar() { const w = ventana; ventana = null; if (w) w.close(); }
+  /* datos: { s: 'yt' | 'tw', id, canal, t }. alCerrar recibe el segundo por el que iba. */
+  async function abrir(datos, alCerrar) {
+    cerrar();
+    const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 300 });
+    ventana = w;
+    const f = w.document.createElement('iframe');
+    f.allow = 'autoplay; encrypted-media; fullscreen';
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#000';
+    f.src = location.origin + '/flotante.html?' + new URLSearchParams(Object.entries(datos).filter(x => x[1] != null));
+    w.document.body.append(f);
+    let t = datos.t || 0;   // se va apuntando: al cerrarse ya no se puede preguntar
+    const reloj = setInterval(() => { try { t = f.contentWindow.tiempo() || t; } catch { /* aún no ha cargado */ } }, 500);
+    w.addEventListener('pagehide', () => {
+      clearInterval(reloj);
+      const mia = ventana === w;
+      if (mia) { ventana = null; alCerrar(Math.floor(t || 0)); }
+    });
+  }
+  const aviso = () => crear('div', { className: 'sin-incrustar' }, 'Se está viendo en la ventana flotante.',
+    crear('button', { className: 'boton', type: 'button', onclick: () => ventana && ventana.close() }, 'Volver a verlo aquí'));
+  return { abrir, cerrar, aviso };
+})();
+
+/* Segundo por el que va un vídeo de YouTube incrustado */
+function seguirTiempo(marco) {
+  let ahora = 0, oido = false;
+  const oir = e => {
+    if (e.source !== marco.contentWindow || typeof e.data !== 'string') return;
+    try { const d = JSON.parse(e.data); oido = true; if (d.info && d.info.currentTime) ahora = d.info.currentTime; } catch { /* otro mensaje */ }
+  };
+  addEventListener('message', oir);
+  const pedir = setInterval(() => {
+    if (!marco.isConnected) { clearInterval(pedir); removeEventListener('message', oir); return; }
+    if (!oido) marco.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube.com');
+  }, 1000);
+  return () => Math.floor(ahora);
 }
 
 /* ---- El programa de este PC ---- */

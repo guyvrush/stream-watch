@@ -12,9 +12,21 @@ const YouTube = (() => {
   let ultima = 0, ocupado = false, fichas = false;
 
   const guardarCanales = () => mem.set('canales', JSON.stringify(canales));
+  let cambios = mem.json('cambios', {});     // { idCanal: [1 añadido | 0 quitado, minuto] }
+  let desvistos = mem.json('desvistos', {}); // { idVideo: cuándo se marcó como no visto }
+  function apuntar(id, si) {
+    cambios[id] = [si, Sincro.minutos()];
+    mem.set('cambios', JSON.stringify(cambios));
+    Sincro.pronto();
+  }
   function marcar(ids, visto = true) {
     vistos = mem.json('vistos', {});
-    for (const id of ids) { if (visto) vistos[id] = Date.now(); else delete vistos[id]; }
+    for (const id of ids) {
+      if (visto) { vistos[id] = Date.now(); delete desvistos[id]; } else { delete vistos[id]; desvistos[id] = Date.now(); }
+    }
+    for (const id in desvistos) if (Date.now() - desvistos[id] > 9 * 24 * 3600 * 1000) delete desvistos[id];
+    mem.set('desvistos', JSON.stringify(desvistos));
+    if (ids.length) Sincro.pronto(30000);
     for (const id in vistos) if (Date.now() - vistos[id] > 60 * 24 * 3600 * 1000) delete vistos[id];
     mem.set('vistos', JSON.stringify(vistos));
   }
@@ -167,6 +179,7 @@ const YouTube = (() => {
   async function cargar() {
     const lista = canales.slice();
     if (!fichas && lista.length) {   // nombres y fotos al día, una vez por sesión
+      fichas = true;   // antes de esperar: si mientras tanto llega otro canal, se volverá a pedir
       for (const t of trozos(lista, 50)) {
         const r = await api('channels', { part: 'snippet', maxResults: 50, id: t.map(c => c.id).join(',') });
         for (const x of r.items || []) {
@@ -174,7 +187,7 @@ const YouTube = (() => {
           if (c) { c.nombre = x.snippet.title; c.foto = (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url; }
         }
       }
-      fichas = true; guardarCanales();
+      guardarCanales();
     }
     const ids = [...new Set((await Promise.all(lista.map(ultimosIds))).flat())];
     const encontrados = await detalles(ids);
@@ -200,7 +213,7 @@ const YouTube = (() => {
         ])
       }, crear('img', { alt: c.nombre, src: c.foto, referrerPolicy: 'no-referrer' }),
          n ? crear('span', { className: 'globo', title: n === 1 ? '1 vídeo nuevo' : n + ' vídeos nuevos' }, String(n)) : null);
-      const rec = vivo && crear('button', { className: 'rec', type: 'button', title: 'En directo: ' + vivo.titulo, onclick: () => ver(vivo, 'youtube') });
+      const rec = vivo && crear('button', { className: 'rec', type: 'button', title: 'En directo: ' + vivo.titulo, onclick: () => ir('video', { video: vivo, desde: 'youtube' }) });
       if (rec) rec.setAttribute('aria-label', 'Ver el directo de ' + c.nombre);
       return crear('li', {}, b, crear('div', { className: 'rotulo' }, crear('span', { title: c.nombre }, c.nombre), rec || null));
     }));
@@ -210,7 +223,8 @@ const YouTube = (() => {
   /* Con qué canal se ha entrado: una cuenta de Google puede tener varios */
   function pintarQuien() {
     const q = mem.get('quien');
-    $('y-quien').textContent = q ? 'Has entrado como ' + q : '';
+    $('y-quien').textContent = q || '';
+    $('y-quien').title = 'Canal con el que has entrado';
     $('y-quien').hidden = !q || !mem.get('token');
     $('y-cambiar').hidden = !q && !mem.get('token');
     $('y-entrar').textContent = q ? 'Entrar como ' + q : 'Entrar con Google';
@@ -232,7 +246,9 @@ const YouTube = (() => {
     aviso(texto || (mem.get('quien') ? 'Google pide renovar el acceso cada 7 días. Tus canales siguen guardados.' : '') || 'Entra con tu cuenta de Google para ver tus suscripciones.');
   }
 
+  let repetir = false;
   async function actualizar(forzar) {
+    if (ocupado && forzar) repetir = true;
     if (ocupado || !mem.get('token') || (!forzar && Date.now() - ultima < CADA)) return;
     ocupado = true;
     const antes = canales.length;
@@ -244,7 +260,7 @@ const YouTube = (() => {
     } catch (e) {
       if (e instanceof SinSesion) pedirEntrar(); else aviso(explicar(e));
     } finally { ocupado = false; }
-    if (canales.length > antes) actualizar(true);   // se añadió otro mientras cargaba
+    if (repetir || canales.length > antes) { repetir = false; actualizar(true); }   // se añadió otro mientras cargaba
   }
 
   /* ---- Añadir canales ---- */
@@ -263,7 +279,7 @@ const YouTube = (() => {
     } while (pagina);
     return subs = todas.sort(porNombre);
   }
-  function quitar(id) { canales = canales.filter(c => c.id !== id); datos.delete(id); guardarCanales(); }
+  function quitar(id) { canales = canales.filter(c => c.id !== id); datos.delete(id); guardarCanales(); apuntar(id, 0); }
 
   function filaSub(s) {
     const b = crear('button', { className: 'boton', type: 'button' });
@@ -275,7 +291,7 @@ const YouTube = (() => {
     };
     b.onclick = () => {
       if (canales.some(c => c.id === s.id)) quitar(s.id);
-      else { canales.push({ ...s }); guardarCanales(); }
+      else { canales.push({ ...s }); guardarCanales(); apuntar(s.id, 1); }
       poner();
     };
     poner();
@@ -328,18 +344,18 @@ const YouTube = (() => {
         marcar([v.id], !vistos[v.id]);
         if (actual === 'canal' && !completo) pintarCanal(); else repasarVistos();
       }]]),
-      ['Abrir en YouTube', () => open(enlaceDe(v), '_blank', 'noopener')]
+      ['Abrir en YouTube', () => abrirFuera(v)]
     ] });
   }
-  /* En el iPhone se puede preferir la app de YouTube, que respeta Premium */
+  /* Abre la app de YouTube del iPhone, que respeta Premium y sigue con la pantalla bloqueada */
   const enApp = ruta => { location.href = 'youtube://' + ruta; };
-  function ver(v, origen) {
-    if (!WEB || mem.get('fuera') !== '1') return ir('video', { video: v, desde: origen });
+  function abrirFuera(v, segundo) {
+    if (!WEB) return open(enlaceDe(v), '_blank', 'noopener');
     marcar([v.id]);
-    if (actual === 'canal' && !completo) pintarCanal(); else if (actual === 'youtube') pintar(); else repasarVistos();
-    enApp('watch?v=' + v.id);
+    if (actual === 'canal' && !completo) pintarCanal(); else repasarVistos();
+    enApp('watch?v=' + v.id + (segundo ? '&t=' + segundo : ''));
   }
-  const filaCanal = v => fila(v, () => ver(v, 'canal'));
+  const filaCanal = v => fila(v, () => ir('video', { video: v, desde: 'canal' }));
 
   /* Pone al día lo ya visto sin volver a cargar la lista */
   function repasarVistos() {
@@ -498,6 +514,25 @@ const YouTube = (() => {
   }
   $('p-sig').onclick = () => Cola.siguiente();
 
+  let segundo = () => 0;
+  function ponerMarco(v, desde) {
+    if (!v.incrustable) return $('p-marco').replaceChildren(crear('div', { className: 'sin-incrustar' }, 'Este canal no permite ver el vídeo fuera de YouTube.',
+      crear('button', { className: 'boton', type: 'button', onclick: () => abrirFuera(v) }, 'Verlo en YouTube')));
+    const marco = crear('iframe', { title: v.titulo, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowFullscreen: true,
+      src: 'https://www.youtube.com/embed/' + v.id + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0&hl=es' + (desde ? '&start=' + desde : '') + '&origin=' + encodeURIComponent(location.origin) });
+    $('p-marco').replaceChildren(marco);
+    segundo = seguirTiempo(marco);
+  }
+  $('p-flota').onclick = async () => {
+    const v = video, t = v.estado === 'live' ? null : segundo();
+    try {
+      await Flotante.abrir({ s: 'yt', id: v.id, t }, s => { if (video === v) { ponerMarco(v, s); $('p-flota').hidden = false; } });
+      $('p-marco').replaceChildren(Flotante.aviso());
+      $('p-flota').hidden = true;
+    } catch { avisar('p-aviso', 'No se ha podido abrir la ventana flotante.'); modo(true); }
+  };
+  $('p-youtube').onclick = e => { if (WEB) { e.preventDefault(); abrirFuera(video, segundo()); } };
+
   async function abrirVideo(v, cola) {
     const seguido = cola && mando && video, pagina = !!seguido && $('v-video').classList.contains('pagina');
     video = v; voto = 'none'; suma = 0; cargados = false; siguiente = '';
@@ -514,13 +549,13 @@ const YouTube = (() => {
     $('p-f-comentar').hidden = v.estado === 'live';
     $('p-h-comentarios').textContent = v.estado === 'live' ? 'Chat en directo' : 'Comentarios';
     avisar('p-aviso', '');
+    Flotante.cerrar();
     $('p-sig').hidden = !cola;
+    $('p-flota').hidden = !!cola || !v.incrustable;
+    segundo = () => 0;
     if (seguido) mando.loadVideoById(v.id);   // sin recargar el reproductor
     else if (cola) conMando(v).catch(() => avisar('p-aviso', 'No se ha podido cargar el reproductor de YouTube.'));
-    else $('p-marco').replaceChildren(v.incrustable
-      ? crear('iframe', { title: v.titulo, allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture', allowFullscreen: true,
-          src: 'https://www.youtube.com/embed/' + v.id + '?autoplay=1&playsinline=1&rel=0&hl=es' })
-      : crear('div', { className: 'sin-incrustar' }, 'Este canal no permite ver el vídeo fuera de YouTube.', crear('a', { className: 'boton', href: enlaceDe(v), target: '_blank', rel: 'noopener' }, 'Verlo en YouTube')));
+    else ponerMarco(v, 0);
     pintarVoto();
     modo(pagina || (!seguido && estrecho()));   // en vertical, el vídeo arriba y lo demás debajo
     try {
@@ -540,6 +575,7 @@ const YouTube = (() => {
       pintarQuien();
       actualizar();
       averiguarQuien();
+      Sincro.siToca(15000);
     }
   };
   vistas.canal = {
@@ -547,6 +583,7 @@ const YouTube = (() => {
     entrar(d) {
       if (d.id) { canal = d.id; conVistos = completo = false; }
       const c = canales.find(x => x.id === canal);
+      if (!c) return ir('youtube', null, true);   // se quitó desde otro aparato
       $('c-foto').src = c.foto;
       $('c-nombre').textContent = document.title = c.nombre;
       if (completo) repasarVistos(); else pintarCanal();
@@ -575,23 +612,38 @@ const YouTube = (() => {
     aviso('Tus claves actuales siguen guardadas. Si no quieres cambiarlas, vuelve a Inicio.');
     panel('y-config');
   };
-  $('y-fuera').checked = mem.get('fuera') === '1';
-  $('y-fuera').onchange = () => mem.set('fuera', $('y-fuera').checked ? '1' : '0');
   $('y-shorts').checked = mem.get('shorts') === '1';
   $('y-shorts').onchange = () => { mem.set('shorts', $('y-shorts').checked ? '1' : '0'); if (mem.get('token')) pintar(); };
   setInterval(() => { if (actual === 'youtube') actualizar(); }, 30000);
 
   return {
-    pedirEntrar, explicar, falla, fila, ver, enApp, repasarVistos, reproducir, sirve,
+    pedirEntrar, explicar, falla, fila, enApp, api, repasarVistos, reproducir, sirve,
     suscripciones, todos, todosIds, detalles, deMisListas, deIds, misListas, deLista, idsDeLista,
-    exportar: () => ({ canales, vistos: mem.json('vistos', {}) }),
-    importar(d) {
-      for (const c of Array.isArray(d.canales) ? d.canales : [])
-        if (c && /^UC[\w-]{22}$/.test(c.id) && !canales.some(x => x.id === c.id))
-          canales.push({ id: c.id, nombre: String(c.nombre || ''), foto: /^https:\/\//.test(c.foto) ? c.foto : '' });
+    /* Para sincronizar con los demás aparatos */
+    estado() {
+      const m = new Map(Object.entries(cambios).filter(([, x]) => !x[0]));
+      for (const c of canales) m.set(c.id, cambios[c.id] && cambios[c.id][0] ? cambios[c.id] : [1, 0]);
+      const v = new Map(Object.entries(vistos).map(([id, t]) => [id, [1, Math.floor(t / 60000)]]));
+      for (const id in desvistos) v.set(id, [0, Math.floor(desvistos[id] / 60000)]);
+      return { canales: m, vistos: v };
+    },
+    poner(d) {
+      let nuevos = false;
+      for (const [id, x] of d.canales) {
+        cambios[id] = x;
+        const esta = canales.some(c => c.id === id);
+        if (x[0] && !esta) { canales.push({ id, nombre: '…', foto: '' }); nuevos = true; }
+        if (!x[0] && esta) { canales = canales.filter(c => c.id !== id); datos.delete(id); }
+      }
+      mem.set('cambios', JSON.stringify(cambios));
       guardarCanales();
-      marcar(Object.keys(d.vistos || {}).filter(id => /^[\w-]{11}$/.test(id)));
-      ultima = 0;
+      for (const [id, [si, t]] of d.vistos) {
+        if (si) { vistos[id] = vistos[id] || t * 60000; delete desvistos[id]; } else { delete vistos[id]; desvistos[id] = t * 60000; }
+      }
+      mem.set('vistos', JSON.stringify(vistos)); mem.set('desvistos', JSON.stringify(desvistos));
+      if (nuevos) fichas = false;   // faltan sus nombres y fotos
+      if (actual === 'youtube' && !$('y-canales').hidden) { aviso(''); pintar(); }
+      if (nuevos) actualizar(true);
     },
     conectado: () => !!mem.get('token'),
     codigo: async (code, verificador) => {

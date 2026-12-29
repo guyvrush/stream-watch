@@ -60,7 +60,7 @@ const Cola = (() => {
   };
 })();
 
-(() => {
+const Asmr = (() => {
   const mem = memoria('as-');
   const PALABRA = 'asmr';
   let vinculos = mem.json('vinculos', []);   // [['yt:UC...', 'tw:123'], ...]
@@ -110,7 +110,6 @@ const Cola = (() => {
     }
     return crear('li', {}, b, extra);
   }
-  const cabecera = texto => crear('li', { className: 'cabecera' }, crear('h2', {}, texto));
   function filaLista(l) {
     return crear('li', {}, crear('button', { className: 'linea-canal', type: 'button', onclick: () => ir('asmrcanal', { ficha: { lista: l.id, nombre: l.nombre, partes: [] } }) },
       crear('span', { className: 'de' }, logo('youtube')),
@@ -124,9 +123,8 @@ const Cola = (() => {
       crear('span', { className: 'de' }, logo('youtube')), caja, crear('span', {}, 'Varios')));
   }
   function pintar() {
-    $('a-lista').replaceChildren(
-      ...(YouTube.conectado() && !editando ? [cabecera('Mis listas'), filaVarios(), ...listas.map(filaLista)] : []),
-      ...(fichas.length ? [cabecera('Canales')] : []), ...fichas.map(filaFicha));
+    $('a-lista').replaceChildren(...(YouTube.conectado() && !editando ? [filaVarios()] : []), ...fichas.map(filaFicha));
+    $('a-listas').hidden = !YouTube.conectado() || editando;
     $('a-editar').textContent = editando ? 'Hecho' : 'Editar';
     $('a-editar').hidden = fichas.length < 2;
     pintarVincular();
@@ -138,6 +136,8 @@ const Cola = (() => {
   }
   function guardar() {
     mem.set('vinculos', JSON.stringify(vinculos));
+    mem.set('cuando', Sincro.minutos());
+    Sincro.pronto();
     elegidas.clear();
     agrupar(); pintar();
   }
@@ -157,24 +157,36 @@ const Cola = (() => {
 
   async function cargar() {
     if (!canales.length) avisar('a-aviso', 'Buscando tus canales de ASMR…');
-    const [yt, tw, vivos, mias] = await Promise.allSettled([
+    const [yt, tw, vivos] = await Promise.allSettled([
       YouTube.conectado() ? YouTube.suscripciones() : Promise.reject(new SinSesion()),
       Tw.conectado() ? Tw.seguidos() : Promise.reject(new SinSesion()),
-      Tw.conectado() ? Tw.enDirecto() : [],
-      YouTube.conectado() ? YouTube.misListas(PALABRA) : []
+      Tw.conectado() ? Tw.enDirecto() : []
     ]);
     if (actual !== 'asmr' || editando) return;
     const enVivo = new Map((vivos.value || []).map(d => [d.id, d]));
     const de = (r, serv) => (r.value || []).filter(c => plano(c.nombre).includes(PALABRA) || (c.login || '').includes(PALABRA))
       .map(c => ({ ...c, serv, clave: serv + ':' + c.id, vivo: serv === 'tw' ? enVivo.get(c.id) : null }));
     canales = [...de(yt, 'yt'), ...de(tw, 'tw')];
-    if (mias.value) listas = mias.value;
     agrupar(); pintar();
     const faltan = [[yt, 'YouTube'], [tw, 'Twitch']].filter(([r]) => r.status === 'rejected');
     avisar('a-aviso', faltan.length
       ? 'Faltan los canales de ' + faltan.map(f => f[1]).join(' y de ') + '. ' + (faltan.every(([r]) => r.reason instanceof SinSesion) ? 'Entra en su sección desde Inicio para conectarlo.' : 'No se ha podido conectar.')
       : canales.length ? '' : 'Ninguno de los canales que sigues tiene ASMR en el nombre.');
   }
+
+  /* ---- Mis listas ---- */
+  function pintarListas() { $('l-lista').replaceChildren(...listas.map(filaLista)); }
+  async function cargarListas() {
+    if (!listas.length) avisar('l-aviso', 'Buscando tus listas…');
+    try {
+      listas = await YouTube.misListas(PALABRA);
+      if (actual !== 'asmrlistas') return;
+      pintarListas();
+      avisar('l-aviso', listas.length ? '' : 'Ninguna de tus listas de YouTube tiene ASMR en el nombre.');
+    } catch (e) { avisar('l-aviso', falla(e)); }
+  }
+  $('a-listas').onclick = () => ir('asmrlistas');
+  vistas.asmrlistas = { padre: 'asmr', entrar() { avisar('l-aviso', ''); pintarListas(); cargarListas(); } };
 
   /* ---- Vídeos de un canal ---- */
   /* Junta varias listas ordenadas por fecha en una sola, de lo más nuevo a lo más viejo */
@@ -200,7 +212,7 @@ const Cola = (() => {
     yield* YouTube.deIds(r.ids);
   }
   const fila = v => {
-    const abrir = () => v.serv === 'yt' ? YouTube.ver(v, 'asmrcanal') : ir('tw', { video: v, desde: 'asmrcanal' });
+    const abrir = () => v.serv === 'yt' ? ir('video', { video: v, desde: 'asmrcanal' }) : ir('tw', { video: v, desde: 'asmrcanal' });
     return (v.serv === 'yt' ? YouTube : Tw).fila(v, abrir);
   };
   /* Si falla un vídeo de YouTube o de Twitch se avisa aquí, sin salir de la vista */
@@ -213,32 +225,6 @@ const Cola = (() => {
     if (!abierto.varios) return YouTube.enApp('playlist?list=UU' + abierto.partes.find(p => p.serv === 'yt').id.slice(2));
     try { const r = await varios(); if (r.listas.length) abrirMenu({ preventDefault() {}, clientX, clientY }, opciones(r.listas)); }
     catch (e) { avisar('b-aviso', falla(e)); }
-  };
-
-  /* ---- Pasar datos entre el PC y el iPhone ---- */
-  $('ir-datos').onclick = () => { $('x-codigo').value = ''; avisar('x-aviso', ''); $('d-datos').showModal(); };
-  $('x-cerrar').onclick = () => $('d-datos').close();
-  $('x-copiar').onclick = async () => {
-    const texto = JSON.stringify({ app: 'chat-twitch', ...YouTube.exportar(), vinculos });
-    const codigo = b64url(new TextEncoder().encode(texto));
-    try { await navigator.clipboard.writeText(codigo); avisar('x-aviso', 'Copiado. Pégalo en el otro aparato.'); }
-    catch { $('x-codigo').value = codigo; $('x-codigo').select(); avisar('x-aviso', 'Cópialo a mano de la casilla.'); }
-  };
-  $('x-f').onsubmit = e => {
-    e.preventDefault();
-    try {
-      const crudo = atob($('x-codigo').value.trim().replace(/-/g, '+').replace(/_/g, '/'));
-      const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(crudo, c => c.charCodeAt(0))));
-      if (d.app !== 'chat-twitch') throw new Error();
-      YouTube.importar(d);
-      for (const g of Array.isArray(d.vinculos) ? d.vinculos : []) {
-        const claves = g.filter(k => /^(yt:UC[\w-]{22}|tw:\d+)$/.test(k));
-        if (claves.length > 1 && !vinculos.some(v => v.some(k => claves.includes(k)))) vinculos.push(claves);
-      }
-      mem.set('vinculos', JSON.stringify(vinculos));
-      $('x-codigo').value = '';
-      avisar('x-aviso', 'Hecho. Ya están aquí tus canales.');
-    } catch { avisar('x-aviso', 'Ese código no vale. Cópialo entero desde el otro aparato.'); }
   };
 
   $('b-azar').onclick = async () => {
@@ -265,10 +251,10 @@ const Cola = (() => {
 
   vistas.asmr = {
     padre: 'inicio',
-    entrar() { editando = false; elegidas.clear(); avisar('a-aviso', ''); pintar(); cargar(); }
+    entrar() { editando = false; elegidas.clear(); avisar('a-aviso', ''); pintar(); cargar(); Sincro.siToca(15000); }
   };
   vistas.asmrcanal = {
-    padre: 'asmr',
+    padre: () => abierto && abierto.lista ? 'asmrlistas' : 'asmr',
     entrar(d) {
       if (!d.ficha) { document.title = $('b-nombre').textContent; return YouTube.repasarVistos(); }   // se vuelve de un vídeo
       abierto = d.ficha;
@@ -282,5 +268,18 @@ const Cola = (() => {
         : abierto.lista ? 'Esta lista no tiene vídeos que se puedan ver.' : 'Este canal no tiene vídeos guardados.', falla);
     },
     salir() { $('b-videos').querySelectorAll('.fila').forEach(x => x.parar()); }
+  };
+
+  return {
+    /* Para sincronizar con los demás aparatos */
+    estado: () => ({ grupos: vinculos, cuando: mem.get('cuando') != null ? +mem.get('cuando') : vinculos.length ? 0 : -1 }),
+    poner(d) {
+      if (d.cuando < 0 || (mem.get('cuando') != null && +mem.get('cuando') > d.cuando)) return;
+      vinculos = d.grupos;
+      mem.set('vinculos', JSON.stringify(vinculos));
+      mem.set('cuando', d.cuando);
+      agrupar();
+      if (actual === 'asmr' && !editando) pintar();
+    }
   };
 })();

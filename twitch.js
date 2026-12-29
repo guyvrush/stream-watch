@@ -164,7 +164,7 @@ const Tw = (() => {
   }
   const fila = (v, alAbrir) => filaVideo(v, { abrir: alAbrir, menu: () => [
     ...(v.grande ? [['Ver miniatura en grande', () => verMiniatura(v.grande)]] : []),
-    ['Abrir en Twitch', () => open('https://www.twitch.tv/videos/' + v.id, '_blank', 'noopener')]
+    ['Abrir en Twitch', () => { if (WEB) location.href = 'twitch://video/' + v.id; else open('https://www.twitch.tv/videos/' + v.id, '_blank', 'noopener'); }]
   ] });
 
   /* ---- Ver Twitch a toda ventana ---- */
@@ -183,23 +183,40 @@ const Tw = (() => {
   $('w-app').onclick = () => { location.href = tele.video ? 'twitch://video/' + tele.video.id : 'twitch://stream/' + tele.canal; };
   $('chat-app').onclick = () => { location.href = 'twitch://stream/' + chat; };
 
-  async function conMando(v) {
+  $('w-flota').onclick = async () => {
+    const d = tele, t = d.video && mando ? Math.floor(mando.getCurrentTime() || 0) : null;
+    try {
+      await Flotante.abrir({ s: 'tw', id: d.video && d.video.id, canal: d.canal, t }, s => { if (tele === d) { ponerReproductor(d, s); $('w-flota').hidden = false; } });
+      mando = null;
+      $('w-marco').replaceChildren(Flotante.aviso());
+      $('w-flota').hidden = true;
+    } catch { $('w-nombre').textContent = 'No se ha podido abrir la ventana flotante'; }
+  };
+
+  async function conMando(v, desde) {
     await guion('https://player.twitch.tv/js/embed/v1.js');
     if (!tele || tele.video !== v) return;
     $('w-marco').replaceChildren(crear('div', { id: 'w-hueco' }));
     const P = window.Twitch.Player;
-    mando = new P('w-hueco', { video: 'v' + v.id, width: '100%', height: '100%', parent: [location.hostname], autoplay: true });
+    mando = new P('w-hueco', { video: 'v' + v.id, width: '100%', height: '100%', parent: [location.hostname], autoplay: true,
+      ...(desde ? { time: Math.floor(desde / 3600) + 'h' + Math.floor(desde / 60) % 60 + 'm' + desde % 60 + 's' } : {}) });
     mando.addEventListener(P.ENDED, () => { if (tele && tele.video) Cola.siguiente(tele.video.id); });
   }
   function poner(d) {
     const seguido = d.cola && mando && tele;
     tele = { canal: d.canal, video: d.video, nombre: d.nombre || (d.video && d.video.titulo) || d.canal };
     $('w-nombre').textContent = document.title = tele.nombre;
+    Flotante.cerrar();
     $('w-sig').hidden = !d.cola;
+    $('w-flota').hidden = !!d.cola;
     if (seguido) mando.setVideo('v' + d.video.id, 0);
-    else if (d.cola) conMando(d.video).catch(() => { $('w-nombre').textContent = 'No se ha podido cargar el reproductor de Twitch'; });
-    else $('w-marco').replaceChildren(marco('https://player.twitch.tv/?' + (d.video ? 'video=v' + d.video.id : 'channel=' + d.canal) + '&parent=' + location.hostname + '&autoplay=true'));
+    else ponerReproductor(d, 0);
     pintarLado();
+  }
+  function ponerReproductor(d, desde) {
+    // El oficial dice por qué segundo va y cuándo acaba; en el iPhone, para un vídeo suelto, basta el sencillo
+    if (d.video && (d.cola || !WEB)) conMando(d.video, desde).catch(() => { $('w-nombre').textContent = 'No se ha podido cargar el reproductor de Twitch'; });
+    else $('w-marco').replaceChildren(marco('https://player.twitch.tv/?' + (d.video ? 'video=v' + d.video.id : 'channel=' + d.canal) + '&parent=' + location.hostname + '&autoplay=true'));
   }
   /* Lo llama el modo al azar con cada vídeo que toca */
   function reproducir(v) {
