@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stream Watch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%237a2cf0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23561046%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3142f%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22o%22 cx=%22.5%22 cy=%22.5%22 r=%22.46%22%3E%3Cstop offset=%220%22 stop-color=%22%231a0618%22 stop-opacity=%22.85%22/%3E%3Cstop offset=%221%22 stop-color=%22%231a0618%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23f)%22/%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23o)%22/%3E%3Crect x=%228.500%22 y=%2214.500%22 width=%2247%22 height=%2235%22 rx=%2210%22 fill=%22none%22 stroke=%22%23ff3048%22 stroke-width=%224.500%22/%3E%3Cpath d=%22M32 21.500c7.700 0 13 4.300 13 9.800s-5.300 9.800-13 9.800c-1 0-2-.1-3-.2l-5.600 4c-.5.300-1.100 0-1.100-.6v-4.900c-2.100-1.800-3.300-4.400-3.300-8.100 0-5.500 5.300-9.800 13-9.800z%22 fill=%22%23fff%22/%3E%3Cg fill=%22none%22 stroke=%22%237a2cf0%22 stroke-width=%222.600%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M27.500 28.600v.8M36.500 28.600v.8%22/%3E%3Cpath d=%22M27.300 34c2.600 2.700 6.800 2.700 9.400 0%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stream Watch">
+<meta name="theme-color" content="#2a0c2c">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- ============ Inicio ============ -->
+<section class="vista" id="v-inicio">
+  <nav class="puertas" aria-label="Secciones">
+    <button class="puerta" id="ir-twitch" type="button"><span class="logo" data-logo="twitch">T</span>Twitch</button>
+    <button class="puerta" id="ir-youtube" type="button"><span class="logo" data-logo="youtube">Y</span>YouTube</button>
+  </nav>
+  <button id="ir-asmr" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A8.500 8.500 0 1 1 9.500 3.500a7 7 0 0 0 11 11z"/></svg>Modo ASMR</button>
+  <button class="enlace" id="ir-datos" type="button">Pasar datos</button>
+</section>
+
+<!-- ============ Twitch ============ -->
+<section class="vista morada" id="v-twitch" hidden>
+  <div class="esquinas">
+    <button class="suave" data-volver type="button">← Inicio</button>
+    <label class="casilla" id="t-l-offline" hidden><input type="checkbox" id="t-offline"> Canales offline</label>
+  </div>
+  <span class="logo" data-logo="twitch">T</span>
+  <div class="modos" id="t-modos" role="group" aria-label="Qué abrir al pulsar un canal" hidden>
+    <button id="t-modo-ver" type="button">Ver Twitch</button>
+    <button id="t-modo-chat" type="button">Chat</button>
+  </div>
+  <main>
+    <input class="buscar" id="t-buscar" type="search" aria-label="Buscar canal offline" placeholder="Buscar entre los que no están en directo" autocomplete="off" spellcheck="false" hidden>
+    <p class="aviso" id="t-aviso" role="status" hidden></p>
+    <div class="panel" id="t-config" hidden>
+      <h1>Conecta tu cuenta de Twitch</h1>
+      <p class="aviso">Solo se hace una vez. Twitch pide un identificador para poder leer qué canales sigues.</p>
+      <ol>
+        <li>Abre <a href="https://dev.twitch.tv/console/apps/create" target="_blank" rel="noopener">el registro de aplicaciones de Twitch</a> y entra con tu cuenta. Te pedirá tener activada la verificación en dos pasos.</li>
+        <li>En el nombre pon el que quieras, siempre que no exista ya.</li>
+        <li>En la URL de redireccionamiento pega <code class="vuelta"></code> y pulsa Añadir. <span class="solo-web">Si ya tienes la app en el PC, no crees otra: entra en Administrar, añade esta dirección a la que ya usas y guarda.</span></li>
+        <li>Elige cualquier categoría y, en tipo de cliente, <b>Público</b>. Pulsa Crear.</li>
+        <li>Entra en Administrar, copia el <b>ID de cliente</b> y pégalo aquí:</li>
+      </ol>
+      <form id="t-f-config">
+        <input id="t-cliente" aria-label="ID de cliente" placeholder="ID de cliente" autocomplete="off" spellcheck="false" required>
+        <button class="boton">Conectar</button>
+      </form>
+    </div>
+    <div class="centro" id="t-login" hidden><button class="boton" id="t-entrar" type="button">Entrar con Twitch</button></div>
+    <ul class="iconos auto-scroll" id="t-canales" hidden></ul>
+  </main>
+  <footer>
+    <form id="t-f-canal">
+      <input id="t-canal" aria-label="Otro canal" placeholder="Otro canal" autocomplete="off" spellcheck="false">
+      <button class="boton">Abrir</button>
+    </form>
+    <button class="enlace" id="t-reset" type="button" hidden>Cambiar cuenta o ID de cliente</button>
+  </footer>
+</section>
+
+<section class="vista columna" id="v-chat" hidden>
+  <header class="barra morado">
+    <button data-volver type="button">← Canales</button>
+    <img id="chat-foto" alt="" hidden>
+    <span class="nombre" id="chat-nombre"></span>
+    <button class="solo-pc" id="chat-aparte" type="button" title="Abre este chat en su propia ventana">Ventana aparte</button>
+    <button class="solo-web" id="chat-app" type="button">App de Twitch</button>
+  </header>
+  <div class="relleno" id="chat-marco"></div>
+</section>
+
+<section class="vista columna" id="v-tw" hidden>
+  <header class="barra morado">
+    <button data-volver type="button">← Volver</button>
+    <span class="nombre" id="w-nombre"></span>
+    <button id="w-sig" type="button" hidden>Siguiente</button>
+    <button class="solo-web" id="w-app" type="button">App de Twitch</button>
+    <button id="w-chat" type="button">Mostrar chat</button>
+  </header>
+  <div class="relleno lado"><div id="w-marco"></div><div id="w-lado" hidden></div></div>
+</section>
+
+<section class="vista columna oscura" id="v-vods" hidden>
+  <header class="barra morado">
+    <button data-volver type="button">← Canales</button>
+    <img id="o-foto" alt="">
+    <span class="nombre" id="o-nombre"></span>
+  </header>
+  <div class="relleno desliza">
+    <p class="aviso" id="o-aviso" role="status" hidden></p>
+    <ul class="videos" id="o-videos"></ul>
+    <div class="centro"><button class="enlace" id="o-mas" type="button" hidden></button></div>
+  </div>
+</section>
+
+<!-- ============ YouTube ============ -->
+<section class="vista roja" id="v-youtube" hidden>
+  <div class="esquinas">
+    <button class="suave" data-volver type="button">← Inicio</button>
+    <div class="grupo" id="y-arriba" hidden>
+      <label class="casilla"><input type="checkbox" id="y-shorts"> Incluir Shorts</label>
+      <button class="boton" id="y-anadir" type="button">Añadir canal</button>
+    </div>
+  </div>
+  <span class="logo" data-logo="youtube">Y</span>
+  <main>
+    <p class="aviso" id="y-aviso" role="status" hidden></p>
+    <div class="panel" id="y-config" hidden>
+      <h1>Conecta tu cuenta de YouTube</h1>
+      <p class="aviso">Solo se hace una vez. Google pide crear un proyecto propio, gratuito, para poder leer tus suscripciones.</p>
+      <ol>
+        <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Crea un proyecto</a> con el nombre que quieras y espera a que esté seleccionado arriba.</li>
+        <li>Abre <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> y pulsa <b>Habilitar</b>.</li>
+        <li>En <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> pulsa <b>Comenzar</b>. Pon un nombre y tu correo, y elige público <b>Externo</b>.</li>
+        <li>En <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Público</a> busca <b>Usuarios de prueba</b>, pulsa <b>Agregar usuarios</b> (o «Add users») y añade el correo con el que usas YouTube.</li>
+        <li>En <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clientes</a> crea uno de tipo <span class="solo-pc"><b>App de escritorio</b>.</span><span class="solo-web"><b>Aplicación web</b> y, en URI de redireccionamiento autorizados, añade <code class="vuelta"></code>. Si ya tienes la app en el PC, sáltate los pasos 1 a 4.</span> Copia el ID y el secreto y pégalos aquí:</li>
+      </ol>
+      <form id="y-f-config" class="apilado">
+        <input id="y-cliente" aria-label="ID de cliente" placeholder="ID de cliente (termina en .apps.googleusercontent.com)" autocomplete="off" spellcheck="false" required>
+        <input id="y-secreto" aria-label="Secreto del cliente" placeholder="Secreto del cliente" autocomplete="off" spellcheck="false" required>
+        <button class="boton">Conectar</button>
+      </form>
+      <p class="aviso nota">Al entrar, Google avisará de que no ha verificado la aplicación. Es normal, porque es la tuya: pulsa «Continuar». Cada 7 días tendrás que volver a pulsar «Entrar con Google»; tus canales no se pierden.</p>
+    </div>
+    <div class="centro" id="y-login" hidden><button class="boton" id="y-entrar" type="button">Entrar con Google</button></div>
+    <ul class="iconos auto-scroll" id="y-canales" hidden></ul>
+  </main>
+  <footer class="linea" id="y-pie" hidden>
+    <label class="casilla solo-web"><input type="checkbox" id="y-fuera"> Abrir los vídeos en la app de YouTube</label>
+    <span class="quien" id="y-quien" hidden></span>
+    <button class="enlace" id="y-cambiar" type="button" hidden>Cambiar de cuenta o canal</button>
+    <button class="enlace" id="y-reset" type="button">Cambiar claves de Google</button>
+  </footer>
+</section>
+
+<section class="vista columna granate" id="v-canal" hidden>
+  <header class="barra rojo">
+    <button data-volver type="button">← Canales</button>
+    <img id="c-foto" alt="">
+    <span class="nombre" id="c-nombre"></span>
+    <button id="c-todo" type="button">Marcar todo como visto</button>
+    <button class="resalta" id="c-modo" type="button">Todos los vídeos</button>
+  </header>
+  <div class="relleno desliza">
+    <p class="aviso" id="c-aviso" role="status" hidden></p>
+    <ul class="videos" id="c-videos"></ul>
+    <p class="aviso" id="c-vacio" hidden>No te queda ningún vídeo de esta semana por ver.</p>
+    <div class="centro"><button class="enlace" id="c-mas" type="button" hidden></button><button class="enlace" id="c-vistos" type="button" hidden></button></div>
+  </div>
+</section>
+
+<section class="vista columna granate" id="v-video" hidden>
+  <header class="barra rojo">
+    <button data-volver type="button">← Volver</button>
+    <span class="nombre" id="p-titulo-barra"></span>
+    <button id="p-gusta" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zm2 0 4-8c1.700 0 3 1.300 3 3l-.600 4H20c1.200 0 2.200 1.100 2 2.300l-1.400 8c-.200 1-1 1.700-2 1.700H9z"/></svg><span id="p-gusta-n">Me gusta</span></button>
+    <button id="p-nogusta" type="button" aria-pressed="false" aria-label="No me gusta" title="No me gusta"><svg class="girado" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zm2 0 4-8c1.700 0 3 1.300 3 3l-.600 4H20c1.200 0 2.200 1.100 2 2.300l-1.400 8c-.200 1-1 1.700-2 1.700H9z"/></svg></button>
+    <button id="p-sig" type="button" hidden>Siguiente</button>
+    <button id="p-modo" type="button"></button>
+  </header>
+  <div class="relleno" id="p-cuerpo">
+    <div id="p-marco"></div>
+    <article id="p-ficha">
+      <h1 id="p-titulo"></h1>
+      <p class="meta" id="p-meta"></p>
+      <p><a id="p-youtube" target="_blank" rel="noopener">Abrir en YouTube</a></p>
+      <p id="p-descripcion"></p>
+      <h2 id="p-h-comentarios">Comentarios</h2>
+      <form id="p-f-comentar">
+        <input id="p-comentario" aria-label="Escribe un comentario" placeholder="Escribe un comentario público" autocomplete="off" maxlength="9000">
+        <button class="boton">Publicar</button>
+      </form>
+      <p class="aviso izq" id="p-aviso" role="status" hidden></p>
+      <ul id="p-comentarios"></ul>
+      <div class="centro"><button class="boton" id="p-mas" type="button" hidden>Ver más comentarios</button></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ ASMR ============ -->
+<section class="vista columna noche" id="v-asmr" hidden>
+  <header class="barra azul">
+    <button data-volver type="button">← Inicio</button>
+    <span class="nombre">Modo ASMR</span>
+    <button class="resalta" id="a-vincular" type="button" hidden>Vincular</button>
+    <button id="a-editar" type="button">Editar</button>
+  </header>
+  <div class="relleno desliza auto-scroll">
+    <p class="aviso" id="a-aviso" role="status" hidden></p>
+    <ul id="a-lista"></ul>
+  </div>
+</section>
+
+<section class="vista columna noche" id="v-asmrcanal" hidden>
+  <header class="barra azul">
+    <button data-volver type="button">← Canales</button>
+    <span class="nombre" id="b-nombre"></span>
+    <button class="solo-web" id="b-app" type="button">App de YouTube</button>
+    <button class="resalta" id="b-azar" type="button">Reproducir al azar</button>
+  </header>
+  <div class="relleno desliza">
+    <p class="aviso" id="b-aviso" role="status" hidden></p>
+    <ul class="videos" id="b-videos"></ul>
+    <div class="centro"><button class="enlace" id="b-mas" type="button" hidden></button></div>
+  </div>
+</section>
+
+<!-- ============ Ventanas sueltas ============ -->
+<dialog id="d-anadir" aria-labelledby="d-titulo">
+  <div class="d-cabeza">
+    <h2 id="d-titulo">Tus suscripciones</h2>
+    <button class="suave" id="d-cerrar" type="button">Hecho</button>
+  </div>
+  <input id="d-buscar" type="search" aria-label="Buscar canal" placeholder="Buscar por nombre" autocomplete="off" spellcheck="false">
+  <p class="aviso izq" id="d-aviso" role="status"></p>
+  <ul class="auto-scroll" id="d-lista"></ul>
+</dialog>
+<dialog id="d-miniatura" aria-label="Miniatura en grande"><button type="button" title="Cerrar"><img alt=""></button></dialog>
+<dialog id="d-datos" aria-labelledby="x-titulo">
+  <div class="d-cabeza"><h2 id="x-titulo">Pasar datos a otro aparato</h2><button class="suave" id="x-cerrar" type="button">Cerrar</button></div>
+  <p>Copia el código en un aparato y pégalo en el otro. Lleva tus canales de YouTube, los vídeos vistos y los canales de ASMR vinculados. No lleva claves ni sesiones.</p>
+  <button class="boton" id="x-copiar" type="button">Copiar código de este aparato</button>
+  <form id="x-f"><input id="x-codigo" aria-label="Código del otro aparato" placeholder="Pega aquí el del otro" autocomplete="off" spellcheck="false" required><button class="boton">Añadir</button></form>
+  <p id="x-aviso" role="status" hidden></p>
+</dialog>
+<div id="menu" role="menu" hidden></div>
+
+<script src="comun.js"></script>
+<script src="twitch.js"></script>
+<script src="youtube.js"></script>
+<script src="asmr.js"></script>
+<script src="arranque.js"></script>
+</body>
+</html>
