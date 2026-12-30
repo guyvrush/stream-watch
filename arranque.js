@@ -5,13 +5,41 @@ $('ir-youtube').onclick = () => ir('youtube');
 $('ir-asmr').onclick = () => ir('asmr');
 
 
+/* La web del iPhone se actualiza sola: iOS la deja viva en segundo plano y seguiría con la versión vieja.
+   Al volver a ella se mira si hay otra y, si no se está viendo nada, se recarga en la misma sección. */
+(() => {
+  const mia = document.querySelector('meta[name=version]');
+  if (!WEB || !mia) return;
+  const SECCIONES = ['inicio', 'twitch', 'youtube', 'asmr'];
+  let mirada = Date.now();
+  async function mirar() {
+    if (document.hidden || Date.now() - mirada < 20000 || !SECCIONES.includes(actual) || document.querySelector('dialog[open]')) return;
+    mirada = Date.now();
+    try {
+      const nueva = (await (await fetch('version.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
+      const probada = JSON.parse(sessionStorage.getItem('ct-version') || '{}');
+      if (!/^[0-9a-f]{10}$/.test(nueva) || nueva === mia.content) return;
+      if (probada.v === nueva && Date.now() - probada.t < 120000) return;   // GitHub tarda en repartirla: sin insistir
+      if (!SECCIONES.includes(actual)) return;
+      sessionStorage.setItem('ct-version', JSON.stringify({ v: nueva, t: Date.now() }));
+      sessionStorage.setItem('ct-seccion', actual);
+      location.reload();
+    } catch { /* sin conexión */ }
+  }
+  document.addEventListener('visibilitychange', mirar);
+  addEventListener('pageshow', mirar);
+  setInterval(mirar, 60000);
+})();
+
 (async () => {
   ajustarVentana();
   document.querySelectorAll('.vuelta').forEach(c => { c.textContent = REDIRECT; });
   if (!WEB) setInterval(() => local('/ping').catch(() => {}), 30000);
 
   const q = new URLSearchParams(location.search);
-  if (!q.has('code') && !q.has('error')) return;
+  const seccion0 = sessionStorage.getItem('ct-seccion');
+  sessionStorage.removeItem('ct-seccion');
+  if (!q.has('code') && !q.has('error')) { if (vistas[seccion0] && seccion0 !== 'inicio') ir(seccion0); return; }
   history.replaceState(null, '', location.pathname);
   const guardado = JSON.parse(sessionStorage.getItem('ct-pkce') || 'null');
   sessionStorage.removeItem('ct-pkce');
