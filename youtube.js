@@ -201,7 +201,23 @@ const YouTube = (() => {
     v.estado === 'none' && Date.now() - v.fecha < SEMANA && (!v.short || conShorts()));
   const porVer = id => deLaSemana(id).filter(v => !vistos[v.id]);
 
+  /* Primero los directos, luego los canales según su vídeo sin ver más reciente, y al final los que están al día.
+     El orden se guarda para que al abrir la app salga ya así, sin esperar a que carguen los datos. */
+  function ordenar() {
+    if (!ultima && !datos.size) return;
+    const clave = c => {
+      const nuevos = porVer(c.id), todos = datos.get(c.id) || [];
+      const fecha = vs => vs.reduce((m, v) => Math.max(m, v.fecha), 0);
+      return directo(c.id) ? [2, fecha([directo(c.id)])] : nuevos.length ? [1, fecha(nuevos)] : [0, fecha(todos.filter(v => v.estado === 'none'))];
+    };
+    const claves = new Map(canales.map(c => [c.id, clave(c)]));
+    const antes = canales.map(c => c.id).join();
+    canales = canales.slice().sort((a, b) => claves.get(b.id)[0] - claves.get(a.id)[0] || claves.get(b.id)[1] - claves.get(a.id)[1]);
+    if (canales.map(c => c.id).join() !== antes) guardarCanales();
+  }
+
   function pintar() {
+    ordenar();
     panel('y-canales');
     $('y-canales').replaceChildren(...canales.map(c => {
       const n = porVer(c.id).length, vivo = directo(c.id);
