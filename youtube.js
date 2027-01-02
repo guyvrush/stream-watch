@@ -2,7 +2,7 @@
 const YouTube = (() => {
   const API = 'https://www.googleapis.com/youtube/v3/';
   const SEMANA = 7 * 24 * 3600 * 1000;
-  const CADA = 10 * 60 * 1000;          // cada cuánto se buscan vídeos nuevos
+  const CADA = 20 * 60 * 1000;          // cada cuánto se buscan vídeos nuevos
   const mem = memoria('yt-');
   const aviso = texto => avisar('y-aviso', texto);
 
