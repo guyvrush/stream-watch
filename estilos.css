@@ -32,6 +32,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .roja { background: radial-gradient(circle at 50% 110px, #d92740 0, #8c1226 330px, #4a0915 900px); }
 .vista.granate { background: #26080d; }
 .vista.oscura { background: #170a2e; }
+.verde { --suave: #c4ece6; --campo: #06302e; --borde: #5fb5ab; --tinta: #0b4f4a; --fondo: #0e6a63; background: radial-gradient(circle at 50% 110px, #17968b 0, #0e6a63 330px, #07393a 900px); }
 .noche { --suave: #c3d3ea; --campo: #0c1626; --borde: #6f8bb5; --tinta: #17294a; }
 .vista.noche { background: #0f1a2c; }
 .relleno { flex: 1; min-height: 0; }
@@ -39,8 +40,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .desliza { overflow: auto; }
 
 #v-inicio { justify-content: center; padding: 24px;
-  background: radial-gradient(circle at 18% 50%, #6a2fe0 0, transparent 52%), radial-gradient(circle at 82% 50%, #c81e37 0, transparent 52%), #2a0c2c; }
-.puertas { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 88px; }
+  background: radial-gradient(circle at 18% 50%, #6a2fe0 0, transparent 52%), radial-gradient(circle at 82% 50%, #0f8177 0, transparent 52%), radial-gradient(circle at 50% 50%, #b41c34 0, transparent 46%), #2a0c2c; }
+.puertas { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px clamp(24px, 7vw, 88px); }
 .puerta { border: 0; background: none; padding: 8px; border-radius: 40px; font-size: 18px; font-weight: 600; display: grid; justify-items: center; gap: 14px; }
 .puerta .logo { width: 148px; height: 148px; border-radius: 34px; font-size: 72px; transition: transform .16s ease-out; }
 .puerta:hover .logo { transform: translateY(-5px); }
@@ -48,6 +49,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .logo { width: 76px; height: 76px; border-radius: 18px; overflow: hidden; flex: none; display: grid; place-items: center; font-size: 38px; font-weight: 700; background: #ffffff2e; box-shadow: 0 14px 36px #12041a80; }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+.logo.tele { background: linear-gradient(160deg, #1fb5a8, #0a5f5a); }
+.tele svg { width: 62%; height: 62%; fill: none; stroke: #fff; stroke-width: 4.500; stroke-linecap: round; stroke-linejoin: round; }
+.tele .lleno { fill: #fff; stroke-width: 2; }
 
 .cabeza { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
 
@@ -105,6 +110,12 @@ input.buscar:not([type=checkbox]) { flex: none; width: 380px; max-width: 100%; }
 .app img { width: 100%; height: 100%; border-radius: 19px; object-fit: cover; display: block; }
 .app:hover { transform: translateY(-3px); }
 .app:active { transform: scale(.93); }
+.siglas { display: grid; place-items: center; width: 100%; height: 100%; font-size: 26px; font-weight: 700; }
+.fuera::after { content: "↗"; position: absolute; right: -6px; top: -6px; width: 23px; height: 23px; border-radius: 50%; background: #fff; color: #0b4f4a; font-size: 14px; font-weight: 700; line-height: 23px; }
+.nota-fuera { width: 100%; text-align: center; font-size: 13px; color: var(--suave); }
+#v-tv { --resta: 32px; }
+#tv-marco { background: #000; }
+#tv-marco video { width: 100%; height: 100%; display: block; background: #000; }
 .punto::after { content: ""; position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #ff3b4e; border: 3px solid var(--fondo); }
 .globo { position: absolute; right: -9px; top: -9px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #fff; color: #a50f26; font-size: 14px; font-weight: 700; line-height: 26px; box-shadow: 0 2px 6px #0006; }
 .rotulo { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 13px; }
@@ -118,6 +129,7 @@ input.buscar:not([type=checkbox]) { flex: none; width: 380px; max-width: 100%; }
 .barra { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
 .barra.morado { background: #5320b8; }
 .barra.rojo { background: #8c1226; }
+.barra.teja { background: #0b524d; }
 .barra.azul { background: #1d3358; }
 .barra button.resalta { background: #ffffff26; font-weight: 600; }
 .barra button.resalta:hover { background: #ffffff40; }
@@ -235,6 +247,8 @@ html[data-vista=youtube], html[data-vista=youtube] body { background: #5a0b1a; }
 html[data-vista=canal] body, html[data-vista=video] body { background: #26080d; }
 html[data-vista^=asmr] body { background: #0f1a2c; }
 html[data-vista=vods] body { background: #170a2e; }
+html[data-vista=tv], html[data-vista=tv] body { background: #07393a; }
+html[data-vista=tvcanal] body { background: #000; }
 .web .desliza, .web .pagina #p-cuerpo { padding-bottom: env(safe-area-inset-bottom); }
 
 @media (max-width: 560px) {

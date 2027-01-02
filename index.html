@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stream Watch">
 <meta name="theme-color" content="#2a0c2c">
-<meta name="version" content="12f8634ae2">
+<meta name="version" content="9c51f0dc9e">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="stream-watch-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="estilos.css?v=12f8634ae2">
+<link rel="stylesheet" href="estilos.css?v=9c51f0dc9e">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
   <nav class="puertas" aria-label="Secciones">
     <button class="puerta" id="ir-twitch" type="button"><span class="logo" data-logo="twitch">T</span>Twitch</button>
     <button class="puerta" id="ir-youtube" type="button"><span class="logo" data-logo="youtube">Y</span>YouTube</button>
+    <button class="puerta" id="ir-tv" type="button"><span class="logo tele"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 9l9 10 9-10"/><rect x="9" y="19" width="46" height="33" rx="7"/><path class="lleno" d="M27 28.500v14l12-7z"/></svg></span>TV</button>
   </nav>
   <button id="ir-asmr" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A8.500 8.500 0 1 1 9.500 3.500a7 7 0 0 0 11 11z"/></svg>Modo ASMR</button>
 </section>
@@ -199,6 +200,25 @@
   </div>
 </section>
 
+<!-- ============ TV ============ -->
+<section class="vista verde" id="v-tv" hidden>
+  <div class="esquinas"><button class="suave" data-volver type="button">← Inicio</button></div>
+  <div class="cabeza"><span class="logo tele"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 9l9 10 9-10"/><rect x="9" y="19" width="46" height="33" rx="7"/><path class="lleno" d="M27 28.500v14l12-7z"/></svg></span></div>
+  <main>
+    <p class="aviso" id="tv-aviso" role="status" hidden></p>
+    <ul class="iconos auto-scroll" id="tv-canales"></ul>
+  </main>
+  <footer class="linea pie-tv"><span class="nota-fuera">↗ se abre en la web del canal</span></footer>
+</section>
+
+<section class="vista columna" id="v-tvcanal" hidden>
+  <header class="barra teja">
+    <button data-volver type="button">← Canales</button>
+    <span class="nombre" id="tv-nombre"></span>
+  </header>
+  <div class="relleno" id="tv-marco"></div>
+</section>
+
 <!-- ============ ASMR ============ -->
 <section class="vista columna noche" id="v-asmr" hidden>
   <header class="barra azul">
@@ -252,11 +272,12 @@
 <dialog id="d-miniatura" aria-label="Miniatura en grande"><button type="button" title="Cerrar"><img alt=""></button></dialog>
 <div id="menu" role="menu" hidden></div>
 
-<script src="comun.js?v=12f8634ae2"></script>
-<script src="twitch.js?v=12f8634ae2"></script>
-<script src="youtube.js?v=12f8634ae2"></script>
-<script src="asmr.js?v=12f8634ae2"></script>
-<script src="sincro.js?v=12f8634ae2"></script>
-<script src="arranque.js?v=12f8634ae2"></script>
+<script src="comun.js?v=9c51f0dc9e"></script>
+<script src="twitch.js?v=9c51f0dc9e"></script>
+<script src="youtube.js?v=9c51f0dc9e"></script>
+<script src="asmr.js?v=9c51f0dc9e"></script>
+<script src="tv.js?v=9c51f0dc9e"></script>
+<script src="sincro.js?v=9c51f0dc9e"></script>
+<script src="arranque.js?v=9c51f0dc9e"></script>
 </body>
 </html>

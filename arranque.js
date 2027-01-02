@@ -2,6 +2,7 @@
 vistas.inicio = { padre: null };
 $('ir-twitch').onclick = () => ir('twitch');
 $('ir-youtube').onclick = () => ir('youtube');
+$('ir-tv').onclick = () => ir('tv');
 $('ir-asmr').onclick = () => ir('asmr');
 
 
@@ -10,7 +11,7 @@ $('ir-asmr').onclick = () => ir('asmr');
 (() => {
   const mia = document.querySelector('meta[name=version]');
   if (!WEB || !mia) return;
-  const SECCIONES = ['inicio', 'twitch', 'youtube', 'asmr'];
+  const SECCIONES = ['inicio', 'twitch', 'youtube', 'asmr', 'tv'];
   let mirada = Date.now();
   async function mirar() {
     if (document.hidden || Date.now() - mirada < 20000 || !SECCIONES.includes(actual) || document.querySelector('dialog[open]')) return;
