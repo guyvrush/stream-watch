@@ -216,8 +216,34 @@ const YouTube = (() => {
     if (canales.map(c => c.id).join() !== antes) guardarCanales();
   }
 
+  /* Cada icono viaja de donde estaba a su sitio nuevo, saliendo uno poco después del otro */
+  function deslizar(antes) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ahora = [...$('y-canales').children].map(li => ({ li, es: li.getBoundingClientRect(), era: antes.get(li.dataset.canal) }));
+    let turno = 0;
+    for (const { li, es, era } of ahora) {
+      if (!antes.size || !es.width) return;
+      const x = era ? era.left - es.left : 0, y = era ? era.top - es.top : 0;
+      if (era && Math.hypot(x, y) < 1) continue;
+      li.animate(era
+        ? [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }]
+        : [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 700, delay: Math.min(turno++ * 45, 900), easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'backwards' });
+    }
+  }
+
+  /* Se aprovecha la imagen que ya estaba, para que no parpadee al moverse */
+  function foto(c, li) {
+    const img = li && li.querySelector('.app img');
+    if (img && img.getAttribute('src') === c.foto) { img.alt = c.nombre; return img; }
+    return crear('img', { alt: c.nombre, referrerPolicy: 'no-referrer', src: c.foto });
+  }
+
   function pintar() {
     ordenar();
+    const viejos = new Map([...$('y-canales').children].map(li => [li.dataset.canal, li]));
+    const antes = new Map([...viejos].map(([id, li]) => [id, li.getBoundingClientRect()]).filter(x => x[1].width));
+    const foco = document.activeElement && document.activeElement.closest('#y-canales li'), alto = $('y-canales').scrollTop;
     panel('y-canales');
     $('y-canales').replaceChildren(...canales.map(c => {
       const n = porVer(c.id).length, vivo = directo(c.id);
@@ -227,12 +253,17 @@ const YouTube = (() => {
           ['Marcar todo como visto', () => { marcar(porVer(c.id).map(v => v.id)); pintar(); }],
           ['Quitar canal', () => { quitar(c.id); pintar(); }]
         ])
-      }, crear('img', { alt: c.nombre, src: c.foto, referrerPolicy: 'no-referrer' }),
+      }, foto(c, viejos.get(c.id)),
          n ? crear('span', { className: 'globo', title: n === 1 ? '1 vídeo nuevo' : n + ' vídeos nuevos' }, String(n)) : null);
       const rec = vivo && crear('button', { className: 'rec', type: 'button', title: 'En directo: ' + vivo.titulo, onclick: () => ir('video', { video: vivo, desde: 'youtube' }) });
       if (rec) rec.setAttribute('aria-label', 'Ver el directo de ' + c.nombre);
-      return crear('li', {}, b, crear('div', { className: 'rotulo' }, crear('span', { title: c.nombre }, c.nombre), rec || null));
+      const li = crear('li', {}, b, crear('div', { className: 'rotulo' }, crear('span', { title: c.nombre }, c.nombre), rec || null));
+      li.dataset.canal = c.id;
+      return li;
     }));
+    $('y-canales').scrollTop = alto;
+    if (foco) { const li = [...$('y-canales').children].find(x => x.dataset.canal === foco.dataset.canal); if (li) li.querySelector('.app').focus({ preventScroll: true }); }
+    deslizar(antes);
     if (!canales.length) aviso('Pulsa «Añadir canal» y elige los que más ves de tus suscripciones.');
   }
 
